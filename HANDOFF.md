@@ -29,6 +29,6 @@ HTML、CSS、脚本及图片数据放在同一文件中。用下表中的字符�
 
 ## 本地照片库
 
-当前演示独立运行。后续选图可从本机 8010 端口的 /api/v1/health 检查打标进度，再查 /search 和 /media/thumb/{id}，按需读取 /media/file/{id}。语义搜索的 total 表示候选数，打标中字段可能为空。8000 端口留给照片库网页。
+当前演示独立运行。后续选图可用本机 8010 端口的 v2 接口：`GET /api/v2/library` 查看库存、分类、打标覆盖及筛选能力；`POST /api/v2/search` 检索（支持 query、keyword、categories、tags、event_id、date_from/date_to、camera、location 等，`limit` 上限 200）；`POST /api/v2/events` 查事件，`POST /api/v2/photos` 按 `ids` 查详情；`GET /api/v2/media/{id}?size=thumb|preview|original` 取图。语义检索的 score 为 Chinese-CLIP 余弦相似度，有效区间约 0.35~0.55，`min_score` 建议 0.40；库内无人脸识别、GPS 与颜色特征，需用 query 描述。v1 接口仍并存，`/openapi.json` 为 v1 文档。8000 端口留给照片库网页。
 
 原图库保持只读。提交前检查暂存文件，避免带入图库索引、凭据和未选用的原片。公开分发前逐项核对人物授权和内嵌资料。
