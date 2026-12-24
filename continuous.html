@@ -446,7 +446,14 @@ header .brand{flex-shrink:0}
 header{gap:3vw}
 @media(max-width:900px){header{padding-inline:3%}header nav{gap:2vw}header nav a{font-size:clamp(11px,1.52vw,13px)}}
 @media(max-width:760px){header .brand{font-size:0;gap:0}header .mark{font-size:24px}header nav{gap:17px;justify-content:flex-start}header nav a{font-size:12px}}
-</style><header><a href="#top" class="brand"><span class="mark">✳︎</span> ZIQI WEI</a><nav><a href="#timeline">Timeline</a><a href="#memory">Memory Card</a><a href="#memory" id="revisit">Experiences</a><a href="#ascent" id="trailLink">Ascent</a><a href="#friends">Classmates</a><a href="#skills">Skills</a><a href="#closing">Reflections</a>
+</style><header><a href="#top" class="brand"><span class="mark">✳︎</span> ZIQI WEI</a><nav aria-label="章节">
+<a href="#timeline" aria-label="Timeline"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path stroke="#10274b" stroke-width="2" d="M3 12h18"/><circle cx="3" cy="12" r="3"/><circle cx="21" cy="12" r="3"/><circle cx="12" cy="12" r="3" fill="#f44919"/></svg><span>Timeline</span></a>
+<a href="#memory" aria-label="Memory Card"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path fill="#1243ca" fill-rule="evenodd" d="M4 1H15L21 7V21Q21 23 19 23H5Q3 23 3 21V2Q3 1 4 1M5 3v5h1.6V3ZM8 3v5h1.6V3ZM11 3v5h1.6V3ZM14 3v5h1.6V3Z"/></svg><span>Memory Card</span></a>
+<a href="#memory" id="revisit" aria-label="Experiences"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path fill-rule="evenodd" d="M3 7H7L9 4H15L17 7H21Q23 7 23 9V19Q23 21 21 21H3Q1 21 1 19V9Q1 7 3 7M18 9v2h3V9Z"/><circle cx="12" cy="14" r="4.6" fill="#ffc200"/></svg><span>Experiences</span></a>
+<a href="#ascent" id="trailLink" aria-label="Peak"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path d="M10 10V1L18 4 11 6.5V10" fill="#f44919"/><path d="M0 22 9.5 8 18 22ZM15.2 15.5 18 11.5 24 22H19.3Z"/></svg><span>Peak</span></a>
+<a href="#friends" aria-label="Classmates"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><g fill="#1243ca"><circle cx="5" cy="9" r="2.9"/><path d="M0 21v-1a5 5 0 0 1 10 0v1Z"/></g><g fill="#f44919"><circle cx="19" cy="9" r="2.9"/><path d="M14 21v-1a5 5 0 0 1 10 0v1Z"/></g><g fill="#ffc200"><circle cx="12" cy="7" r="3.2"/><path d="M6.5 21v-2a5.5 5.5 0 0 1 11 0v2Z"/></g></svg><span>Classmates</span></a>
+<a href="#skills" aria-label="Skills"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path fill="#1243ca" d="M1 3h10v6l-2.5 4H1Z"/><circle cx="17.8" cy="8" r="5.2" fill="#ffc200"/><path fill="#f44919" d="M11.5 10.3 18 21.5H5Z"/></svg><span>Skills</span></a>
+<a href="#closing" aria-label="Reflections"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10274b"><path fill="#f44919" d="M3 13a9 9 0 0 1 18 0Z"/><path stroke="#10274b" stroke-width="2" stroke-linecap="round" d="M2 16H22M6 20H18"/></svg><span>Reflections</span></a>
 </nav></header>
 <style>
 @media(prefers-reduced-motion:no-preference){
@@ -2167,4 +2174,25 @@ body>header nav{gap:clamp(12px,1.85vw,42px)}
 .eduText div{font-size:min(3.42vw,2.1vh);padding:.72vh 0}
 #eduCycle a{font-size:min(2.9vw,1.7vh)}
 }
-</style></body></html>
+</style><style id="chapterIconStyle">
+body>header nav{width:min(61vw,950px);display:grid;grid-template-columns:repeat(7,1fr);font:800 clamp(12px,1.1vw,18px)/1.2 "Segoe UI",sans-serif}
+body>header nav a{position:relative;justify-content:center;min-width:0;height:4.3em;padding-bottom:1.27em;color:#373631}
+body>header nav svg{width:2em;height:2em}
+body>header nav a span{position:absolute;top:calc(50% + .65em);visibility:hidden;opacity:0;transform:translateY(-3px);pointer-events:none}
+body>header nav a[aria-current] span{visibility:visible;color:#bc3915;opacity:1;transform:none}
+body>header nav a:focus-visible{outline:2px solid #1243ca;outline-offset:1px}
+@media(max-width:1000px){body>header nav{width:72vw}}
+@media(max-width:740px){body>header nav{flex:1;font-size:clamp(10px,2vw,12px)}body>header nav svg{width:21px;height:21px}body>header nav a:last-child span{right:0}}
+@media(prefers-reduced-motion:no-preference){body>header nav a span{transition:opacity .18s,transform .18s}}
+@media(prefers-reduced-motion:no-preference){
+body>header nav a:is(:hover,:focus-visible) svg{animation:chapterIconrise .38s ease}
+body>header nav a:is(:hover,:focus-visible) svg>*{transform-box:fill-box;transform-origin:center;animation:chapterIconpulse .5s ease backwards}
+body>header nav a svg>:nth-child(2){animation-delay:.07s!important}
+body>header nav a svg>:nth-child(3){animation-delay:.14s!important}
+#trailLink:is(:hover,:focus-visible) svg path:first-child{transform-origin:left;animation:chapterIconflag .6s ease}
+@keyframes chapterIconrise{50%{transform:translateY(-2px)}}
+@keyframes chapterIconpulse{45%{transform:scale(.78)}}
+@keyframes chapterIconflag{50%{transform:skewY(-14deg)}}
+}
+body>header nav{align-items:center;overflow:visible;gap:0;flex-wrap:nowrap}body>header nav a{display:flex;align-items:center;font:inherit;padding:0 0 1.27em;overflow:visible}body>header nav a[aria-current]{color:#bc3915}@media(max-width:740px){body>header nav{gap:0}}</style>
+</body></html>
