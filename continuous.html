@@ -193,7 +193,7 @@ footer{min-height:98svh}footer img{transform-origin:48% 54%}
 #tabletop #folio button:hover,#tabletop #folio button:focus-visible{color:#ffe047;outline:1px solid currentColor;outline-offset:.1cqw}
 #folio .scene{position:absolute;inset:8.7% 0 10%;overflow:hidden;background:linear-gradient(115deg,#232526,#484947 60%,#42403c);cursor:crosshair}
 #folio #frogLayer{position:absolute;width:100%;height:auto;top:0;left:14.5%;pointer-events:none;transition:transform .8s cubic-bezier(.25,.72,.2,1),opacity .65s}
-#folio.open #frogLayer{transform:translateX(36%);opacity:0}
+#folio.open #frogLayer{opacity:0}
 #folio #photo{position:absolute;inset:0;object-fit:cover;opacity:0;transition:opacity .5s}
 #folio.open #photo{opacity:1}
 #folio .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030508dd,#080910aa 37%,transparent 67%),linear-gradient(0deg,#030405a1,transparent 26%);pointer-events:none}
@@ -408,7 +408,7 @@ nav a[aria-current=location]{color:#b33915}
 @media(prefers-reduced-motion:reduce){#timeline .roll{transition:none}}
 </style></head>
 <body><style>
-#timeline{background:#fff;isolation:isolate}
+#timeline{background:var(--paper);isolation:isolate}
 #timeline .then,#timeline .tracks{display:none}
 #timeline .journey{position:absolute;inset:0;overflow:hidden;container-type:size;color:#101010;--unit:min(1cqw,2cqh)}
 #timeline .journey .belt{position:absolute;width:100%;height:100%;transition:transform .78s cubic-bezier(.22,.74,.23,1)}
@@ -416,7 +416,7 @@ nav a[aria-current=location]{color:#b33915}
 #timeline .journey .words{position:absolute;left:6%;top:7%;width:51%;text-align:left}
 #timeline .journey h2{font:900 calc(5.12 * var(--unit))/1.14 "Microsoft YaHei",sans-serif;color:#101010;letter-spacing:-.035em;margin:0 0 calc(1.45 * var(--unit))}
 #timeline .journey p{font:400 calc(1.54 * var(--unit))/1.65 "Microsoft YaHei",sans-serif;color:#2c2c2c;margin:0}
-#timeline .journey .shot{position:absolute;right:5%;width:min(32cqw,66cqh);top:7%;aspect-ratio:1.6;transform:rotate(-3deg);overflow:hidden}
+#timeline .journey .shot{position:absolute;box-shadow:0 0 0 3px #fff,0 3px 7px 3px rgba(62,42,19,.08),0 13px 26px 2px rgba(62,42,19,.15);right:5%;width:min(32cqw,66cqh);top:7%;aspect-ratio:1.6;transform:rotate(-3deg);overflow:hidden}
 #timeline .journey .shot>*{width:100%;height:100%;object-fit:cover;display:block;opacity:1;visibility:visible}
 #timeline .route{position:absolute;left:0;bottom:0;width:100%;height:53%;overflow:visible;pointer-events:none}
 #timeline .route text{font:900 36px Arial,sans-serif;fill:white;stroke:#171717;stroke-width:1.5;pointer-events:auto;cursor:pointer}
@@ -705,7 +705,123 @@ function updateNav(id){
 function revealPart(el,dir,delay=0){
  if(reduced||!el||el.hidden)return
  el._partMotion?.cancel()
- el._partMotion=el.animate([{opacity:0,translate:(dir*4)+'vw 0'},{opacity:1,translate:'0 0'}],{duration:510,delay,fill:'backwards',easing:'cubic-bezier(.19,.68,.24,1)'})
+ el._partMotion=el.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:380,delay,fill:'backwards',easing:'cubic-bezier(.19,.68,.24,1)'})
+}
+let stopOpening=()=>{}
+function outlineFrames(route,m,vertical,cx,cy,r){
+ const length=route.getTotalLength()
+ const pos=l=>route.getPointAtLength(l).matrixTransform(m)
+ let lo=0,hi=length*.42
+ for(let k=0;k<12;k++){
+ const mid=(lo+hi)/2,p=pos(mid)
+ if(vertical?p.y>innerHeight+36:p.x>innerWidth+36)hi=mid
+ else lo=mid
+ }
+ const half=parseFloat(getComputedStyle(route).strokeWidth)/2
+ const N=40
+ const pts=Array.from({length:N},(_,i)=>{
+ const a=2*Math.PI*i/N
+ const u=i<=N/2?i*2/N:2-i*2/N
+ const l=hi*(.5-.5*Math.cos(Math.PI*u)),p=pos(l),a0=pos(Math.max(0,l-1)),a1=pos(l+1)
+ const vx=(a1.x-a0.x)/m.a,vy=(a1.y-a0.y)/m.d
+ const s=half*(i===0||i===N/2?0:i<N/2?1:-1)/Math.hypot(vx,vy)
+ return {x:cx+r*(vertical?Math.sin(a):-Math.cos(a)),y:cy+r*(vertical?-Math.cos(a):-Math.sin(a)),tx:p.x+s*vy*m.a,ty:p.y-s*vx*m.d,u}
+ })
+ const smooth=x=>x*x*(3-2*x)
+
+ // Two rounded lobes joined by the thinning middle of the drop.
+ const w=innerWidth,h=innerHeight
+ function pool(x0,y0,x1,y1,x2,y2){
+ const x=x0*w,y=y0*h,b=x1*w,c=y1*h,d=x2*w,e=y2*h
+ const X=(x+b)*.5,Y=(y+c)*.5
+ const left=Math.min(.15*h,.094*w),right=Math.min(.175*h,.11*w)
+ const top=y-left,low=y+left
+ const l=[
+ [x,top],
+ [x+left*.62,top,X-left*.56,Y-e,X,Y-e],
+ [X+left*.7,Y-e,b-right*.78,c-right,b,c-right],
+ [b+right*.55,c-right,b+right,c-right*.55,b+right,c],
+ [b+right,c+right*.55,b+right*.55,c+right,b,c+right],
+ [b-right*.65,c+right,X+left*.6,Y+e,X,Y+e],
+ [X-left*.68,Y+e,x+left*.8,low,x,low],
+ [x-left*.55,low,x-left,y+left*.55,x-left,y],
+ [x-left,y-left*.55,x-left*.55,top,x,top]]
+ return Array.from({length:N},(_,k)=>{
+ const i=Math.floor(k*8/N),v=k*8/N-i,z=1-v
+ const p=l[i].slice(-2),q=l[i+1]
+ return p.map((a,j)=>a*z*z*z+3*q[j]*z*z*v+3*q[j+2]*z*v*v+q[j+4]*v*v*v)
+ })
+ }
+ const drop=pool(.23,.55,.56,.465,0,.024)
+ return Array.from({length:61},(_,k)=>{
+ const t=k/60,move=smooth(t),stretch=smooth(t+.53*t*(1-t)),thin=smooth(t+.68*t*(1-t))
+ let path=pts.map(({x,y,tx,ty,u},idx)=>{
+ if(vertical){
+ const [bx,by]=drop[idx]
+ const a=smooth(Math.min(1,t/.63)),b=smooth(Math.max(0,(t-.26)/.74))
+ const late=Math.sin(Math.PI*u)**4
+ const v=b-.65*late*b*(1-b)
+ return [(x+(bx-x)*a)*(1-v)+tx*v,(y+(by-y)*a)*(1-b)+ty*b]
+ }
+ const bend=16*t*t*(1-t)*(1-t)
+ return [cx+(tx-cx)*stretch+(x-cx)*(1-stretch),cy+(ty-cy)*(move+bend*(.5-u)*.16)+(y-cy)*(1-thin)]
+ })
+
+ const weight=vertical ? .26*smooth(Math.min(1,t*4))*smooth(Math.min(1,(1-t)*10)):0
+ for(let pass=0;pass<3;pass++){
+ path=path.map((p,i)=>p.map((v,j)=>v+weight*(path[(i+N-1)%N][j]+path[(i+1)%N][j]-2*v)))
+ }
+ const pair=p=>p.map(v=>v.toFixed(2)).join(' ')
+ let d='M'+pair(path[0])
+ for(let i=0;i<N;i++){
+ const a=path[(i+N-1)%N],b=path[i],c=path[(i+1)%N],e=path[(i+2)%N]
+ const handle=(p,l,h,w)=>p.map((v,j)=>v+(h[j]-l[j])*w)
+ const f=j=>j%(N/2)===0?(1-smooth(Math.max(0,(t-.93)/.07)))/6:1/6
+ d+=' C'+pair(handle(b,a,c,f(i)))+' '+pair(handle(c,e,b,f(i+1)))+' '+pair(c)
+ }
+ return {d:'path("'+d+'Z")'}
+ })
+}
+function circleToLine(from,to,back=false){
+ const dot=from.querySelector('.poster .dot'),route=to.querySelector('.route path')
+ const rect=dot.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2
+ const m=route.getScreenCTM(),vertical=route.ownerSVGElement.viewBox.baseVal.height>1000
+ const frames=outlineFrames(route,m,vertical,cx,cy,rect.width/2)
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ layer.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:hidden'
+ layer.setAttribute('aria-hidden','true')
+ const line=document.createElementNS(layer.namespaceURI,'path')
+ line.setAttribute('fill',getComputedStyle(dot).backgroundColor)
+ layer.append(line);document.body.append(layer)
+ const duration=1097
+ lockUntil=performance.now()+duration
+ const effects=[]
+ function play(el,frames,options){
+ if(back)options={...options,direction:'reverse',delay:duration-options.duration-(options.delay||0),fill:options.fill==='forwards'?'backwards':'forwards'}
+ const effect=el.animate(frames,options);effects.push(effect);return effect
+ }
+
+ // Shared clock for the cover, moving stroke and incoming content.
+
+ const settle='cubic-bezier(.22,.61,.36,1)'
+
+ const narrow=innerWidth<=800
+ const exits=[['.intro small','up'],['.intro h1','left'],['.intro p','left'],['.base','down'],['.poster svg,.mascot',narrow?'down':'right'],['.hint','down']]
+ for(const [selector,edge] of exits)for(const el of from.querySelectorAll(selector)){
+ if(!el.getClientRects().length)continue
+ const r=el.getBoundingClientRect(),gap=35
+ const dx=edge==='left'?-r.right-gap:edge==='right'?innerWidth-r.left+gap:0
+ const dy=edge==='up'?-r.bottom-gap:edge==='down'?innerHeight-r.top+gap:0
+ play(el,[{translate:'0 0'},{translate:dx+'px '+dy+'px'}],{duration:275,easing:'cubic-bezier(.52,.01,.81,.48)',fill:'forwards'})
+ }
+ play(from,[{visibility:'visible',opacity:1},{visibility:'visible',opacity:1,offset:.999},{visibility:'visible',opacity:0}],{duration:275,fill:'forwards'})
+ play(line,frames,{delay:275,duration:730,easing:'linear',fill:'forwards'})
+ play(to,[{visibility:'visible',opacity:0},{visibility:'visible',opacity:1}],
+ {delay:897,duration:200,easing:settle,fill:'backwards'})
+ play(route,[{opacity:0},{opacity:0,offset:.988},{opacity:1}],{duration:1005,fill:'forwards'})
+ play(layer,[{opacity:1},{opacity:1,offset:.99},{opacity:0}],{duration:1005,fill:'forwards'})
+ const timer=layer.animate([{},{}],duration);effects.push(timer);timer.onfinish=()=>stopOpening()
+ stopOpening=()=>{effects.forEach(a=>a.cancel());layer.remove();stopOpening=()=>{}}
 }
 function go(target,instant=false){
  const n=typeof target==='string'?pages.findIndex(p=>p.id===target):target
@@ -713,15 +829,17 @@ function go(target,instant=false){
  const old=pageNo,from=sheets[old],to=sheets[n],name=pages[n].id
  closeBio()
  if(n===old){to.scrollTop=0;return}
+ stopOpening()
  for(const el of sheets){el.getAnimations().forEach(a=>a.cancel());el.classList.toggle('live',el===to);el.inert=el!==to}
  pageNo=n;to.scrollTop=0;document.body.dataset.trail=name
- if(!instant&&!reduced){
-  const dir=n>old?1:-1
-  const duration=730
+ if(!instant&&!reduced&&pages[old].id==='top'&&name==='timeline'){circleToLine(from,to)}
+ else if(!instant&&!reduced&&pages[old].id==='timeline'&&name==='top'){circleToLine(to,from,true)}
+ else if(!instant&&!reduced){
+  const duration=460
   lockUntil=performance.now()+duration
-  const timing={duration,easing:'cubic-bezier(.65,0,.21,1)'}
-  from.animate([{visibility:'visible',opacity:1,transform:'translateX(0)'},{visibility:'visible',opacity:.78,transform:'translateX('+(-dir*23)+'%)'}],timing)
-  to.animate([{transform:'translateX('+dir*100+'%)',boxShadow:'0 0 36px #35190629'},{transform:'translateX(0)',boxShadow:'0 0 0 transparent'}],timing)
+  const timing={duration,easing:'cubic-bezier(.36,0,.22,1)'}
+  from.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:1,offset:.66},{visibility:'visible',opacity:0}],timing)
+  to.animate([{opacity:0},{opacity:1}],timing)
  }
  rememberPage()
  if(name!=='top'&&name!=='final'&&document.activeElement===document.body){to.tabIndex=-1;to.focus({preventScroll:true})}
@@ -1345,7 +1463,7 @@ function hang(frame){
 function assemble(stage,belt,panes){
  const d='M-50 344 H38 C202 344 117 475 284 475 S400 351 520 351 S589 448 695 448 S768 360 868 360 S951 433 1081 433 C1210 433 1176 369 1290 369 S1354 473 1500 473 S1617 357 1742 357 S1827 450 1922 450 S1997 363 2077 363 S2145 425 2233 425 C2425 425 2302 152 2490 152 C2602 152 2578 94 2720 94 S2819 174 2935 174 S3008 85 3113 85 S3200 149 3310 149 S3395 64 3490 64 S3585 158 3706 158 C3855 158 3784 96 3930 96 S4052 167 4178 167 S4280 52 4420 52 C4530 52 4490 144 4610 144 S4690 70 4860 70'
  const arcs=['M96 488 Q284 641 472 488','M1312 486 Q1500 639 1688 486','M2532 131 Q2720 -28 2908 131','M3742 133 Q3930 -26 4118 133']
- belt.insertAdjacentHTML('beforeend','<svg class="route" aria-hidden="true" viewBox="0 0 4800 600" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="#f45200" stroke-width="54"/>'+arcs.map((arc,i)=>'<path id="stamp'+i+'" fill="none" d="'+arc+'"/><text><textPath href="#stamp'+i+'" startOffset="50%" text-anchor="middle">'+ticks[i].querySelector('b').textContent+'</textPath></text>').join('')+'</svg>')
+ belt.insertAdjacentHTML('beforeend','<svg class="route" aria-hidden="true" viewBox="0 0 4800 600" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="var(--red)" stroke-width="54"/>'+arcs.map((arc,i)=>'<path id="stamp'+i+'" fill="none" d="'+arc+'"/><text><textPath href="#stamp'+i+'" startOffset="50%" text-anchor="middle">'+ticks[i].querySelector('b').textContent+'</textPath></text>').join('')+'</svg>')
  const back=document.createElement('button')
  back.className='wayBack';back.textContent='← 上一站';back.onclick=()=>step(-1);stage.append(back)
  stage.setAttribute('aria-live','polite')
@@ -1517,7 +1635,7 @@ addEventListener('keydown',e=>{
  if(!e.repeat&&performance.now()>=lockUntil)step(dir)
 })
 function openLocation(){
- const hash=location.hash.slice(1)||'timeline'
+ const hash=location.hash.slice(1)||'top'
  if(['archive','evf'].includes(hash)){go('memory',true);loadSD()}
  else if(pages.some(p=>p.id===hash))go(hash,true)
  rememberPage()
