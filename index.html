@@ -376,7 +376,7 @@ nav a[aria-current=location]{color:#b33915}
 #folio.contest .copy h3{font-size:4.05cqw}
 #folio.contest .copy p{font-size:1.72cqw}
 #folio .contestNav{display:none}
-#folio.contest .contestNav{position:absolute;display:flex;align-items:center;justify-content:center;gap:1.6cqw;right:2%;width:46%;bottom:10.5%;height:7%;font:1.4cqw monospace}
+#folio.contest .contestNav{background:transparent;color:#deded8;position:absolute;display:flex;align-items:center;justify-content:center;gap:1.6cqw;right:2%;width:46%;bottom:10.5%;height:7%;font:1.4cqw monospace}
 #folio .contestNav button{font-size:2cqw;padding:0 1cqw;color:white}
 </style><style>
 .printFrame .pin:before{display:none}
@@ -702,6 +702,11 @@ function updateNav(id){
  for(const a of all('nav a')){if(a===link)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
  if(link&&link.parentNode.scrollWidth>link.parentNode.clientWidth)link.parentNode.scrollLeft=link.offsetLeft-link.parentNode.offsetLeft-12
 }
+function revealPart(el,dir,delay=0){
+ if(reduced||!el||el.hidden)return
+ el._partMotion?.cancel()
+ el._partMotion=el.animate([{opacity:0,translate:(dir*4)+'vw 0'},{opacity:1,translate:'0 0'}],{duration:510,delay,fill:'backwards',easing:'cubic-bezier(.19,.68,.24,1)'})
+}
 function go(target,instant=false){
  const n=typeof target==='string'?pages.findIndex(p=>p.id===target):target
  if(!pages[n])return
@@ -712,12 +717,11 @@ function go(target,instant=false){
  pageNo=n;to.scrollTop=0;document.body.dataset.trail=name
  if(!instant&&!reduced){
   const dir=n>old?1:-1
-  const camera=name==='memory'||pages[old].id==='memory'
-  const duration=camera?610:490
+  const duration=730
   lockUntil=performance.now()+duration
-  const timing={duration,easing:'cubic-bezier(.22,.68,.25,1)'}
-  from.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:0}],timing)
-  to.animate([{opacity:0,transform:camera?'scale(1.035)':'translateY('+dir*16+'px)'},{opacity:1,transform:'none'}],timing)
+  const timing={duration,easing:'cubic-bezier(.65,0,.21,1)'}
+  from.animate([{visibility:'visible',opacity:1,transform:'translateX(0)'},{visibility:'visible',opacity:.78,transform:'translateX('+(-dir*23)+'%)'}],timing)
+  to.animate([{transform:'translateX('+dir*100+'%)',boxShadow:'0 0 36px #35190629'},{transform:'translateX(0)',boxShadow:'0 0 0 transparent'}],timing)
  }
  rememberPage()
  if(name!=='top'&&name!=='final'&&document.activeElement===document.body){to.tabIndex=-1;to.focus({preventScroll:true})}
@@ -867,6 +871,7 @@ all('#peerFilm p')[1].textContent=lab?peerData[1][6]:'比如，想知道声音�
 }
 function turnPeer(n){if(n===6)n=peerNo>6?5:7;
  if(n>8)return reflect()
+ const peerDir=Math.sign(n-peerNo)
  peerNo=n
  film.dataset.stage=n
  peerScene.classList.toggle('working',n>=1&&n<=4)
@@ -884,6 +889,10 @@ if(n===2){
 film.insertAdjacentHTML('beforeend','<button id="switchAudio">去雷鸟看眼镜调试 →</button>')
 audioScene(true)
 $('#switchAudio').onclick=()=>audioScene(!all('#workScene img')[1].hidden)
+}
+if(peerDir&&currentId()==='friends'){
+ revealPart(film,peerDir)
+ if(row)revealPart($('#workScene'),peerDir,85)
 }
 $('#peerHome').hidden=!n
  $('.after').textContent=['从困困讲起 →','罗宇伦 →','彭鹏 →','夏伟成 →','与图拉斯的一次对话 →','底层能力 →','底层能力 →','回到教育 →','两年后的我们 →'][n]
@@ -923,7 +932,7 @@ $('#peerHome').hidden=!n
  Promise.allSettled(opening.map(a=>a.finished)).then(()=>{line.style.visibility='visible';connect()})
  }
  }
-if(n&&n!==7&&n!==8&&!reduced)film.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],300)
+
  if(currentId()==='friends')sheets[pageNo].scrollTop=0
 }
 $('#peerHome').onclick=()=>turnPeer(0)
@@ -1080,7 +1089,7 @@ function show(n,part=0){if(n===5)return go('wx');
  if(previous<0&&!folio.inert)$('#cover').focus({preventScroll:true})
  if(!reduced){
   photo.animate([{filter:'blur(10px)',scale:1.03},{filter:'blur(0px)',scale:1}],420)
-  story.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],340)
+  revealPart(story,1)
  }
 }
 function move(d,bounded=false){
@@ -1152,6 +1161,7 @@ all('#qualityOpen img').forEach(pic=>pic.src=$('#wxDetail img').src)
 $('#qualityOpen').onclick=()=>{document.body.append($('#wxPoster'));wxOpen(4)}
 all('#wxModes button').forEach((b,i)=>b.onclick=()=>selectWx(i))
 function selectWx(i){
+ const wxDir=Math.sign(i-wxIndex)
  wxIndex=i
  $('#wxPrev').textContent=['← 康通','← 导演 Agent','← 模型横评','← 模型调研'][i]
  $('#wxNext').textContent=['模型横评 →','模型调研 →','我的下一步 →','校园大使 →'][i]
@@ -1166,6 +1176,10 @@ function selectWx(i){
  clip.pause()
  $('#qualityCase').hidden=i!==1
  $('#wxStudy').hidden=i!==2
+ if(wxDir&&currentId()==='wx'){
+ revealPart(wxCopy,wxDir)
+ revealPart($(['#directorCase','#qualityCase','#wxStudy','#wxPath'][i]),wxDir,90)
+ }
  if(i===2){
  const slot=$('#rankShot'),preview=new Image()
  preview.src=$('#rankAsset').firstChild.src;preview.alt='视频盲评榜单';slot.prepend(preview)
